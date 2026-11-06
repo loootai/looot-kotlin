@@ -72,7 +72,7 @@ internal class QueryBuilder {
     }
 
     fun double(key: String, value: Double?): QueryBuilder {
-        if (value != null) pairs.add(key to java.math.BigDecimal(value.toString()).toPlainString())
+        if (value != null) pairs.add(key to java.math.BigDecimal(value.toString()).stripTrailingZeros().toPlainString())
         return this
     }
 
