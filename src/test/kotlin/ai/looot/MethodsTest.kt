@@ -123,4 +123,11 @@ class MethodsTest {
         assertTrue(failure is IllegalArgumentException)
         assertEquals(1, t.requests.size)
     }
+
+    @Test
+    fun smallDoublesAreSentAsPlainDecimals() = runTest {
+        val t = FakeTransport { reply(200, "{}") }
+        newClient(t).discover(DiscoverParams(maxPrice = 0.0001))
+        assertEquals("0.0001", t.requests.single().query()["maxPrice"])
+    }
 }

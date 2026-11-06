@@ -5,7 +5,8 @@ once, then the steps for every release.
 
 `ai.looot` is the same Central namespace the Java SDK (`ai.looot:looot`) uses. One namespace
 verification covers every artifact under it, so if the Java SDK is already set up, skip steps 1 to
-5 and only add the secrets in step 6 to this repo.
+3. Reuse the token and key from steps 4 and 5 if you still have them (GitHub cannot show a stored
+secret again), then add the secrets in step 6 to this repo.
 
 Maven Central has no OIDC trusted publishing. The release workflow uses a Central Portal user
 token and a GPG key stored as GitHub secrets, in a `maven-central` environment. It publishes

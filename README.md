@@ -7,8 +7,8 @@ providers (email find and verify, company enrichment, SERP data, social profiles
 with one token and one prepaid balance.
 
 Every call is a `suspend` function. It runs on `java.net.http.HttpClient` and
-kotlinx.serialization, with no other HTTP dependency. JDK 17 or newer, so it works on the JVM and
-on Android with a recent toolchain.
+kotlinx.serialization, with no other HTTP dependency. JDK 17 or newer. `java.net.http` is not in the
+Android SDK, so on Android pass your own `Transport` (for example one built on OkHttp).
 
 ## Install
 
