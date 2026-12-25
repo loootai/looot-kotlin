@@ -257,6 +257,11 @@ public class RequestedJob(raw: JsonObject) : LoootObject(raw) {
     public val reason: String? get() = raw.str("reason")
 }
 
+/** The final charge of a run. */
+public class RunPricing(raw: JsonObject) : LoootObject(raw) {
+    public val finalChargeMicros: Long? get() = raw.lng("finalChargeMicros")
+}
+
 /**
  * A run. A failed run is a normal answer, even when the gateway replied HTTP 201: read
  * [status], [outcome] and [error], not the HTTP code.
@@ -274,6 +279,7 @@ public class Run(raw: JsonObject) : LoootObject(raw) {
     public val estimatedCost: Double? get() = raw.dbl("estimatedCost")
     /** USD. Null until the run settles. */
     public val actualCost: Double? get() = raw.dbl("actualCost")
+    public val pricing: RunPricing? get() = raw.obj("pricing")?.let { RunPricing(it) }
     public val reservationId: String? get() = raw.str("reservationId")
     public val error: RunError? get() = raw.obj("error")?.let { RunError(it) }
     public val replayed: Boolean? get() = raw.bool("replayed")

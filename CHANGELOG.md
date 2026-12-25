@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `RunRequest` and `JobRunRequest` take `waitDefault = true`, which sends `wait=true` (20 s).
+- `Run.pricing.finalChargeMicros` is typed.
+- `Retry-After` is also read when it is an HTTP-date.
+- `downloadMedia` percent-encodes spaces and non-ASCII characters in the path.
+- `User-Agent` also names the Java version: `looot-kotlin/0.1.0 kotlin/<version> java/<version>`.
+- Built with `-Xjdk-release=17`, so an API newer than JDK 17 cannot slip in.
+
 ## 0.1.0 (2026-11-06)
 
 First release.

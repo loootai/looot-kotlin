@@ -64,6 +64,8 @@ public data class RunRequest(
     val output: JsonObject? = null,
     /** Seconds to wait for the answer, 0 to 60. Sent as a query parameter. */
     val wait: Int? = null,
+    /** Waits the gateway's default window (20 s) by sending `wait=true`. Ignored when [wait] is set. */
+    val waitDefault: Boolean = false,
 )
 
 /** Run a job such as `people.email.find`. looot picks the provider. Paid. */
@@ -76,6 +78,8 @@ public data class JobRunRequest(
     val fallback: Fallback? = null,
     val output: JsonObject? = null,
     val wait: Int? = null,
+    /** Waits the gateway's default window (20 s) by sending `wait=true`. Ignored when [wait] is set. */
+    val waitDefault: Boolean = false,
 )
 
 public data class CatalogOverviewParams(

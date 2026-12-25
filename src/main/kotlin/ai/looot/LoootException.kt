@@ -2,6 +2,11 @@ package ai.looot
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import java.time.Duration
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 /**
  * Thrown for every non-2xx answer, a missing token, a network failure and a timeout
@@ -100,8 +105,16 @@ public class LoootException(
         private fun parseRetryAfter(value: String?): Double? {
             val v = value?.trim().orEmpty()
             if (v.isEmpty()) return null
-            val n = v.toDoubleOrNull()
+            val n = v.toDoubleOrNull() ?: secondsUntil(v)
             return if (n != null && n > 0) n else null
+        }
+
+        /** `Retry-After` can also be an HTTP-date, such as `Wed, 21 Oct 2026 07:28:00 GMT`. */
+        private fun secondsUntil(httpDate: String): Double? = try {
+            val at = ZonedDateTime.parse(httpDate, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()
+            Duration.between(Instant.now(), at).toMillis() / 1000.0
+        } catch (e: DateTimeParseException) {
+            null
         }
     }
 }

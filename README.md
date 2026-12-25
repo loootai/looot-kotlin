@@ -18,6 +18,9 @@ dependencies {
 }
 ```
 
+The package is not on Maven Central yet. Until it is, run `./gradlew publishToMavenLocal` in this
+repo and add `mavenLocal()` to your repositories.
+
 Create an API key at [looot.ai](https://looot.ai) (Settings, API keys) and export it:
 
 ```bash
@@ -161,6 +164,9 @@ value classes, not enums, so a new status does not crash a client.
 | `downloadMedia(path)` | `GET <result.media.downloadPath>` | any | free |
 
 Params classes have defaults for every field. Unset fields are not sent.
+
+`wait` is a number of seconds, 0 to 60. `waitDefault = true` waits the gateway's default window
+(20 s).
 
 `runJob` puts `prefer` into `fallback.prefer`, which turns fallback on. With neither `prefer` nor
 `fallback`, a job run does not fall back. Take job ids from `catalogOverview()` or a search row's

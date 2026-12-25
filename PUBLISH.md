@@ -57,6 +57,7 @@ with the `com.vanniktech.maven.publish` Gradle plugin.
 4. On https://central.sonatype.com, Deployments, check the `ai.looot:looot-kotlin` deployment is
    Validated, then click Publish. It shows on
    https://central.sonatype.com/artifact/ai.looot/looot-kotlin after a short delay.
+5. After the first release, remove the "not on Maven Central yet" note from `README.md`.
 
 To check a build locally without uploading (needs JDK 17 or newer):
 

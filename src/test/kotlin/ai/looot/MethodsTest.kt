@@ -125,6 +125,32 @@ class MethodsTest {
     }
 
     @Test
+    fun downloadMediaEncodesThePathOnce() = runTest {
+        val t = FakeTransport { TransportResponse(200, emptyMap(), byteArrayOf(1)) }
+        newClient(t).downloadMedia("/v1/media/my file/\u00e9t\u00e9%20a+b%.png")
+        assertEquals("https://api.looot.ai/v1/media/my%20file/%C3%A9t%C3%A9%20a+b%25.png", t.requests.single().url)
+    }
+
+    @Test
+    fun waitDefaultSendsTrueAndANumberWins() = runTest {
+        val t = FakeTransport { reply(200, "{}") }
+        val c = newClient(t)
+        c.run(RunRequest(endpointId = "x", waitDefault = true))
+        c.runJob(JobRunRequest(job = "people.email.find", waitDefault = true))
+        c.run(RunRequest(endpointId = "x", wait = 5, waitDefault = true))
+        c.run(RunRequest(endpointId = "x"))
+        assertEquals(listOf("true", "true", "5", null), t.requests.map { it.query()["wait"] })
+    }
+
+    @Test
+    fun runPricingIsTyped() = runTest {
+        val t = FakeTransport { n, _ -> reply(200, if (n == 1) """{"runId":"r","pricing":{"finalChargeMicros":1900}}""" else "{}") }
+        val c = newClient(t)
+        assertEquals(1900L, c.getRun("r").pricing?.finalChargeMicros)
+        assertEquals(null, c.getRun("r").pricing)
+    }
+
+    @Test
     fun smallDoublesAreSentAsPlainDecimals() = runTest {
         val t = FakeTransport { reply(200, "{}") }
         newClient(t).discover(DiscoverParams(maxPrice = 0.0001))

@@ -4,10 +4,14 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
 import java.net.http.HttpTimeoutException
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ErrorsTest {
@@ -39,6 +43,19 @@ class ErrorsTest {
         assertEquals(3.0, e.retryAfterSeconds)
         assertFalse(e.retryable)
         assertEquals("<html>bad gateway</html>", e.body?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun retryAfterCanBeAnHttpDate() = runTest {
+        suspend fun retryAfter(value: String): Double? {
+            val t = FakeTransport { reply(429, errorBody("run_rate_limited"), mapOf("retry-after" to value)) }
+            return assertFailsWith<LoootException> { newClient(t, maxRetries = 0).balance() }.retryAfterSeconds
+        }
+        val later = ZonedDateTime.now(ZoneOffset.UTC).plusSeconds(20)
+        val seconds = retryAfter(DateTimeFormatter.RFC_1123_DATE_TIME.format(later))!!
+        assertTrue(seconds > 10 && seconds <= 20, "got $seconds")
+        assertNull(retryAfter("Wed, 21 Oct 2015 07:28:00 GMT"))
+        assertNull(retryAfter("soon"))
     }
 
     @Test
