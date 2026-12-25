@@ -29,6 +29,8 @@ java {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // Refuse JDK APIs newer than 17 even when the build runs on a newer JDK.
+        freeCompilerArgs.add("-Xjdk-release=17")
     }
 }
 

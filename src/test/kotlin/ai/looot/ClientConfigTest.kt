@@ -47,7 +47,7 @@ class ClientConfigTest {
         val t = FakeTransport { reply(200, "{}") }
         newClient(t, agent = "my-app").balance()
         val ua = t.requests.single().header("User-Agent")!!
-        assertTrue(Regex("""looot-kotlin/0\.1\.0 kotlin/\d+\.\d+\.\d+""").containsMatchIn(ua), ua)
+        assertTrue(Regex("""looot-kotlin/0\.1\.0 kotlin/\d+\.\d+\.\d+ java/\d+$""").containsMatchIn(ua), ua)
         assertEquals("my-app", t.requests.single().header("X-Looot-Agent"))
     }
 

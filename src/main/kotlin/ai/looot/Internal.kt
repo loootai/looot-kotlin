@@ -52,6 +52,29 @@ internal fun percentEncode(s: String): String {
     return sb.toString()
 }
 
+/** Characters RFC 3986 allows in a path besides the unreserved ones. */
+private const val PATH_SAFE = "/!$&'()*+,;=:@"
+
+private fun isHex(b: Byte): Boolean = b.toInt().toChar().let { it in '0'..'9' || it in 'A'..'F' || it in 'a'..'f' }
+
+/** Percent-encodes what a URL path cannot hold (spaces, non-ASCII, ...). Existing `%XX` escapes stay as they are. */
+internal fun encodePath(path: String): String {
+    val bytes = path.toByteArray(Charsets.UTF_8)
+    val sb = StringBuilder()
+    for ((i, b) in bytes.withIndex()) {
+        val c = (b.toInt() and 0xff).toChar()
+        val escape = c == '%' && i + 2 < bytes.size && isHex(bytes[i + 1]) && isHex(bytes[i + 2])
+        if (escape || UNRESERVED.indexOf(c) >= 0 || PATH_SAFE.indexOf(c) >= 0) {
+            sb.append(c)
+        } else {
+            sb.append('%')
+            sb.append("0123456789ABCDEF"[(b.toInt() shr 4) and 0xf])
+            sb.append("0123456789ABCDEF"[b.toInt() and 0xf])
+        }
+    }
+    return sb.toString()
+}
+
 /** Builds a query string that never carries a null or empty value. */
 internal class QueryBuilder {
     private val pairs = mutableListOf<Pair<String, String>>()

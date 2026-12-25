@@ -59,7 +59,7 @@ public class Looot(
     private val token: String? = (token ?: env("LOOOT_TOKEN"))?.trim()?.takeIf { it.isNotEmpty() }
     private val baseUrl: String = baseUrl.trimEnd('/')
     private val agent: String? = agent?.trim()?.takeIf { it.isNotEmpty() }?.take(64)
-    private val userAgent: String = "looot-kotlin/$VERSION kotlin/${KotlinVersion.CURRENT}"
+    private val userAgent: String = "looot-kotlin/$VERSION kotlin/${KotlinVersion.CURRENT} java/${System.getProperty("java.specification.version")}"
 
     // The token stays out of toString on purpose.
     override fun toString(): String = "Looot(baseUrl=$baseUrl)"
@@ -177,7 +177,8 @@ public class Looot(
             requestObject(
                 ApiRequest(
                     "POST", "/v1/runs",
-                    query = QueryBuilder().int("wait", request.wait).build(),
+                    query = QueryBuilder()
+                        .str("wait", request.wait?.toString() ?: if (request.waitDefault) "true" else null).build(),
                     body = body, auth = true, idempotencyKey = key,
                 ),
             ),
@@ -204,6 +205,7 @@ public class Looot(
                 fallback = fallback,
                 output = request.output,
                 wait = request.wait,
+                waitDefault = request.waitDefault,
             ),
         )
     }
@@ -326,7 +328,7 @@ public class Looot(
             val v = if (it.contains('=')) it.substringAfter('=') else ""
             URLDecoder.decode(k, Charsets.UTF_8) to URLDecoder.decode(v, Charsets.UTF_8)
         }
-        val response = send(ApiRequest("GET", path, query = query, auth = true))
+        val response = send(ApiRequest("GET", encodePath(path), query = query, auth = true))
         return Media(response.headers["content-type"], response.body)
     }
 
